@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Royal Hotel - Billing System</title>
+    
+    <!-- iOS Web App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Royal Hotel">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(rgba(10, 31, 68, 0.85), rgba(139, 0, 0, 0.85)), #0a1f44;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border-top: 5px solid #8b0000;
+        }
+        .view { display: none; padding: 25px; }
+        .view.active { display: block; }
+
+        /* Home Page */
+        .home-hero { text-align: center; padding: 10px 0 20px 0; }
+        .hotel-logo-circle {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #0a1f44, #8b0000);
+            color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: bold; margin: 0 auto 15px auto;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.4);
+            border: 3px solid #ffd700;
+        }
+        .home-hero h1 { font-size: 26px; color: #0a1f44; margin-bottom: 5px; }
+        .home-hero p { font-size: 13px; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
+        .home-hero span { font-size: 12px; color: #8b0000; font-weight: 600; }
+
+        .home-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .menu-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .menu-card:active { transform: scale(0.97); }
+        .menu-card h3 { font-size: 16px; color: #0a1f44; margin-bottom: 5px; }
+        .menu-card p { font-size: 12px; color: #64748b; }
+
+        /* Form Styles */
+        .form-title {
+            font-size: 20px; margin-bottom: 20px; color: #0a1f44;
+            border-bottom: 2px solid #8b0000; padding-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 12px; color: #334155; }
+        
+        /* 16px prevents auto-zoom on iOS inputs */
+        input, select { 
+            width: 100%; padding: 12px; border: 1px solid #cbd5e1; 
+            border-radius: 8px; font-size: 16px; background: #f8fafc; 
+            -webkit-appearance: none; appearance: none;
+        }
+        input:focus, select:focus { outline: none; border-color: #0a1f44; background: #fff; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button {
+            padding: 12px 18px; font-size: 15px; font-weight: 600;
+            border: none; border-radius: 8px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        button:active { transform: scale(0.98); }
+        .btn-primary { background-color: #0a1f44; color: white; flex: 1; }
+        .btn-primary:hover { background-color: #1e3a8a; }
+        .btn-secondary { background-color: #64748b; color: white; }
+        .btn-secondary:hover { background-color: #475569; }
+
+        /* Invoice / Bill Styles */
+        .invoice-box {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 15px;
+            border-radius: 8px;
+            position: relative;
+        }
+        .invoice-header-box {
+            background: linear-gradient(135deg, #0a1f44, #8b0000);
+            color: white; padding: 20px; border-radius: 6px;
+            margin-bottom: 15px; text-align: center; border-bottom: 4px solid #ffd700;
+        }
+        .invoice-header-box h2 { font-size: 22px; margin-bottom: 4px; }
+        .invoice-header-box p { font-size: 11px; color: #f1f5f9; line-height: 1.3; }
+
+        .invoice-title-row {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid #8b0000; padding-bottom: 8px; margin-bottom: 15px;
+        }
+        .invoice-title-row h3 { font-size: 15px; color: #0a1f44; text-transform: uppercase; }
+        .invoice-meta { text-align: right; font-size: 12px; color: #475569; }
+        
+        .details-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-bottom: 15px; font-size: 12px; background: #f8fafc;
+            padding: 10px; border-radius: 6px; border-left: 4px solid #0a1f44;
+        }
+        table.bill-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        table.bill-table th { background-color: #8b0000; color: white; padding: 8px; text-align: left; font-size: 11px; }
+        table.bill-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; }
+        
+        .totals-section { width: 250px; margin-left: auto; margin-bottom: 15px; font-size: 12px; }
+        .totals-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e2e8f0; }
+        .totals-row.grand-total { font-weight: bold; font-size: 14px; color: #8b0000; border-bottom: 2px solid #8b0000; border-top: 1px solid #0a1f44; margin-top: 4px; padding: 6px 0; }
+        
+        .amount-words { font-size: 11px; font-style: italic; margin-bottom: 15px; color: #475569; }
+        .terms-box { font-size: 9px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-bottom: 20px; }
+        .terms-box ol { padding-left: 12px; }
+        
+        .signature-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 15px; }
+        .signature-box { text-align: right; font-size: 11px; color: #0a1f44; }
+        .signature-space { height: 25px; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; max-width: 100%; }
+            .no-print { display: none !important; }
+            .view { padding: 0; }
+        }
+        @media (max-width: 768px) {
+            .form-row, .home-menu { grid-template-columns: 1fr; }
+            .view { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HOME VIEW -->
+    <div id="homeView" class="view active">
+        <div class="home-hero">
+            <div class="hotel-logo-circle">JP</div>
+            <h1>ROYAL HOTEL</h1>
+            <p>G-230, Gold Coast Complex, Panjarapod Char Rasta</p>
+            <span>S.P. Ring Road, Vastral, Ahmedabad - 382415</span>
+        </div>
+
+        <div class="home-menu">
+            <div class="menu-card" onclick="switchView('formView')">
+                <div style="font-size: 28px; margin-bottom: 8px;">🧾</div>
+                <h3>નવું બિલ બનાવો</h3>
+                <p>ગ્રાહક અને રૂમનું બિલ જનરેટ કરો</p>
+            </div>
+            <div class="menu-card" onclick="openAdminLogin()">
+                <div style="font-size: 28px; margin-bottom: 8px;">🔐</div>
+                <h3>એડમિન લોગિન</h3>
+                <p>હોટેલ વિગતો એડિટ અને પાસવર્ડ બદલો</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN VIEW -->
+    <div id="adminLoginView" class="view">
+        <div class="form-title">
+            <span>એડમિન લોગિન (Admin Login)</span>
+            <button class="btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="switchView('homeView')">હોમ પેજ</button>
+        </div>
+        <div class="form-group">
+            <label>એડમિન પાસવર્ડ દાખલ કરો:</label>
+            <input type="password" id="adminPassInput" placeholder="પાસવર્ડ લખો (ડીફોલ્ટ: 1234)">
+        </div>
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="switchView('homeView')">રદ કરો</button>
+            <button class="btn-primary" onclick="verifyAdmin()">લોગિન કરો</button>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <div id="adminDashboardView" class="view">
+        <div class="form-title">
+            <span>એડમિન કંટ્રોલ પેનલ (Settings)</span>
+            <button class="btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="switchView('homeView')">લોગઆઉટ</button>
+        </div>
+
+        <h3 style="font-size: 15px; color: #8b0000; margin-bottom: 10px;">🏨 હોટેલની વિગતો એડિટ કરો</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>હોટેલનું નામ:</label>
+                <input type="text" id="editHotelName" value="ROYAL HOTEL">
+            </div>
+            <div class="form-group">
+                <label>સંપર્ક નંબરો:</label>
+                <input type="text" id="editPhone" value="931 675 6698, 990 914 4110">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>સરનામું:</label>
+            <input type="text" id="editAddress" value="G-230, Gold Coast Complex, Panjarapod Char Rasta, S.P. Ring Road, Vastral, Ahmedabad - 382415">
+        </div>
+        <div class="form-group">
+            <label>ઈમેલ:</label>
+            <input type="text" id="editEmail" value="royalhotel4545@gmail.com">
+        </div>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #cbd5e1;">
+
+        <h3 style="font-size: 15px; color: #8b0000; margin-bottom: 10px;">🔑 એડમિન પાસવર્ડ બદલો</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>નવો પાસવર્ડ:</label>
+                <input type="password" id="newAdminPass" placeholder="નવો પાસવર્ડ દાખલ કરો">
+            </div>
+            <div class="form-group">
+                <label>ખાતરી કરો:</label>
+                <input type="password" id="confirmAdminPass" placeholder="ફરીથી નવો પાસવર્ડ લખો">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="switchView('homeView')">પાછા જાઓ</button>
+            <button class="btn-primary" onclick="saveAdminSettings()">બધા ફેરફારો સેવ કરો</button>
+        </div>
+    </div>
+
+    <!-- FORM VIEW -->
+    <div id="formView" class="view">
+        <div class="form-title">
+            <span>રૂમ બિલિંગ ફોર્મ (Billing Entry)</span>
+            <button class="btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="switchView('homeView')">🏠 હોમ પેજ</button>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>ગ્રાહકનું નામ (Guest Name):</label>
+                <input type="text" id="custName" placeholder="નામ લખો">
+            </div>
+            <div class="form-group">
+                <label>રૂમ નંબર (Room No):</label>
+                <input type="text" id="roomNo" placeholder="રૂમ નંબર">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>ચેક-ઇન તારીખ અને સમય:</label>
+                <input type="datetime-local" id="checkIn">
+            </div>
+            <div class="form-group">
+                <label>ચેક-આઉટ તારીખ અને સમય:</label>
+                <input type="datetime-local" id="checkOut">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>રૂમનો પ્રકાર / સર્વિસ:</label>
+                <select id="roomType">
+                    <option value="Deluxe Room Accommodation">Deluxe Room Accommodation</option>
+                    <option value="AC Room Accommodation">AC Room Accommodation</option>
+                    <option value="Non-AC Room Accommodation">Non-AC Room Accommodation</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>રેટ પ્રતિ દિવસ (Rate ₹):</label>
+                <input type="number" id="rate" placeholder="1000">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>ટેક્સ / જીએસટી (Taxes ₹):</label>
+                <input type="number" id="tax" value="0">
+            </div>
+            <div class="form-group">
+                <label>ઇન્વોઇસ નંબર:</label>
+                <input type="text" id="invNo" value="RH-2026/01">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="switchView('homeView')">રદ કરો</button>
+            <button class="btn-primary" onclick="generateInvoice()">બિલ જનરેટ કરો & જુઓ</button>
+        </div>
+    </div>
+
+    <!-- INVOICE VIEW -->
+    <div id="invoiceView" class="view">
+        <div class="invoice-box">
+            <div class="invoice-header-box">
+                <h2 id="outHotelName">ROYAL HOTEL</h2>
+                <p><strong>સરનામું:</strong> <span id="outAddress">G-230, Gold Coast Complex, Panjarapod Char Rasta, S.P. Ring Road, Vastral, Ahmedabad - 382415</span></p>
+                <p><strong>ફોન:</strong> <span id="outPhone">931 675 6698, 990 914 4110</span> | <strong>Email:</strong> <span id="outEmail">royalhotel4545@gmail.com</span></p>
+            </div>
+
+            <div class="invoice-title-row">
+                <div>
+                    <h3>ROOM BILL / INVOICE</h3>
+                </div>
+                <div class="invoice-meta">
+                    <p><strong>Invoice No:</strong> <span id="outInvNo"></span></p>
+                    <p><strong>Date:</strong> <span id="outDate"></span></p>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div>
+                    <p><strong>Guest Name:</strong> <span id="outName"></span></p>
+                    <p><strong>Room No:</strong> <span id="outRoom"></span></p>
+                </div>
+                <div>
+                    <p><strong>Check-In:</strong> <span id="outCheckIn"></span></p>
+                    <p><strong>Check-Out:</strong> <span id="outCheckOut"></span></p>
+                    <p><strong>Total Duration:</strong> <span id="outDuration"></span></p>
+                </div>
+            </div>
+
+            <table class="bill-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">S.NO.</th>
+                        <th style="width: 50%;">DESCRIPTION / SERVICE</th>
+                        <th style="width: 10%;">DAYS</th>
+                        <th style="width: 15%;">RATE (₹)</th>
+                        <th style="width: 15%;">AMOUNT (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td id="outDesc">Deluxe Room Accommodation</td>
+                        <td id="outDays">1</td>
+                        <td id="outRate">1,000.00</td>
+                        <td id="outAmount">1,000.00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="totals-section">
+                <div class="totals-row">
+                    <span>Sub Total:</span>
+                    <span>₹ <span id="outSubTotal">1,000.00</span></span>
+                </div>
+                <div class="totals-row">
+                    <span>Taxes / GST:</span>
+                    <span>₹ <span id="outTax">0.00</span></span>
+                </div>
+                <div class="totals-row grand-total">
+                    <span>Grand Total:</span>
+                    <span>₹ <span id="outGrandTotal">1,000.00</span></span>
+                </div>
+            </div>
+
+            <div class="amount-words">
+                <strong>Amount in Words:</strong> <span id="outWords">One Thousand Rupees Only</span>
+            </div>
+
+            <div class="terms-box">
+                <h4>Terms & Conditions:</h4>
+                <ol>
+                    <li>This is a computer-generated bill.</li>
+                    <li>Basement Parking facility available.</li>
+                    <li>Management is not responsible for personal belongings left in rooms.</li>
+                </ol>
+            </div>
+
+            <div class="signature-row">
+                <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-secondary" onclick="switchView('formView')">← એડિટ કરો</button>
+                    <button class="btn-secondary" onclick="switchView('homeView')" style="background-color: #0a1f44;">🏠 હોમ પેજ</button>
+                    <button class="btn-primary" onclick="window.print()" style="background-color: #8b0000;">🖨️ પ્રિન્ટ / PDF</button>
+                </div>
+                <div class="signature-box">
+                    <div class="signature-space"></div>
+                    <p><strong>Authorized Signatory</strong></p>
+                    <p id="outSignHotel">ROYAL HOTEL</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let hotelData = {
+        name: "ROYAL HOTEL",
+        address: "G-230, Gold Coast Complex, Panjarapod Char Rasta, S.P. Ring Road, Vastral, Ahmedabad - 382415",
+        phone: "931 675 6698, 990 914 4110",
+        email: "royalhotel4545@gmail.com",
+        adminPass: "1234"
+    };
+
+    function switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    function openAdminLogin() {
+        document.getElementById('adminPassInput').value = '';
+        switchView('adminLoginView');
+    }
+
+    function verifyAdmin() {
+        const pass = document.getElementById('adminPassInput').value;
+        if(pass === hotelData.adminPass) {
+            document.getElementById('editHotelName').value = hotelData.name;
+            document.getElementById('editPhone').value = hotelData.phone;
+            document.getElementById('editAddress').value = hotelData.address;
+            document.getElementById('editEmail').value = hotelData.email;
+            document.getElementById('newAdminPass').value = '';
+            document.getElementById('confirmAdminPass').value = '';
+            switchView('adminDashboardView');
+        } else {
+            alert('ખોટો પાસવર્ડ! કૃપા કરીને સાચો પાસવર્ડ નાખો.');
+        }
+    }
+
+    function saveAdminSettings() {
+        hotelData.name = document.getElementById('editHotelName').value;
+        hotelData.phone = document.getElementById('editPhone').value;
+        hotelData.address = document.getElementById('editAddress').value;
+        hotelData.email = document.getElementById('editEmail').value;
+
+        const newPass = document.getElementById('newAdminPass').value;
+        const confirmPass = document.getElementById('confirmAdminPass').value;
+
+        if(newPass !== "") {
+            if(newPass === confirmPass) {
+                hotelData.adminPass = newPass;
+                alert('વિગતો અને પાસવર્ડ સફળતાપૂર્વક અપડેટ થઈ ગયા છે!');
+            } else {
+                alert('નવા પાસવર્ડ અને કન્ફર્મ પાસવર્ડ મેચ થતા નથી!');
+                return;
+            }
+        } else {
+            alert('હોટેલની વિગતો સફળતાપૂર્વક અપડેટ થઈ ગઈ છે!');
+        }
+        switchView('homeView');
+    }
+
+    window.onload = function() {
+        const now = new Date();
+        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        document.getElementById('checkIn').value = now.toISOString().slice(0, 16);
+        document.getElementById('checkOut').value = tomorrow.toISOString().slice(0, 16);
+    };
+
+    function generateInvoice() {
+        const name = document.getElementById('custName').value || 'Guest';
+        const roomNo = document.getElementById('roomNo').value || '101';
+        const checkInVal = document.getElementById('checkIn').value;
+        const checkOutVal = document.getElementById('checkOut').value;
+        const roomType = document.getElementById('roomType').value;
+        const rate = parseFloat(document.getElementById('rate').value) || 1000;
+        const tax = parseFloat(document.getElementById('tax').value) || 0;
+        const invNo = document.getElementById('invNo').value || 'RH-2026/01';
+
+        if(!checkInVal || !checkOutVal) {
+            alert('કૃપા કરીને ચેક-ઇન અને ચેક-આઉટ તારીખ પસંદ કરો.');
+            return;
+        }
+
+        const dIn = new Date(checkInVal);
+        const dOut = new Date(checkOutVal);
+        const diffMs = dOut - dIn;
+        const diffHours = diffMs / (1000 * 60 * 60);
+        const days = Math.max(1, Math.ceil(diffHours / 24));
+
+        const subTotal = days * rate;
+        const grandTotal = subTotal + tax;
+
+        document.getElementById('outHotelName').innerText = hotelData.name;
+        document.getElementById('outAddress').innerText = hotelData.address;
+        document.getElementById('outPhone').innerText = hotelData.phone;
+        document.getElementById('outEmail').innerText = hotelData.email;
+        document.getElementById('outSignHotel').innerText = hotelData.name;
+
+        document.getElementById('outName').innerText = name;
+        document.getElementById('outRoom').innerText = roomNo;
+        document.getElementById('outInvNo').innerText = invNo;
+        document.getElementById('outDate').innerText = new Date().toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'});
+        
+        const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        document.getElementById('outCheckIn').innerText = dIn.toLocaleString('en-GB', options);
+        document.getElementById('outCheckOut').innerText = dOut.toLocaleString('en-GB', options);
+        document.getElementById('outDuration').innerText = days + ' Day / Night';
+
+        document.getElementById('outDesc').innerText = roomType + ' (Room No. ' + roomNo + ')';
+        document.getElementById('outDays').innerText = days;
+        document.getElementById('outRate').innerText = rate.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        document.getElementById('outAmount').innerText = subTotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        
+        document.getElementById('outSubTotal').innerText = subTotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        document.getElementById('outTax').innerText = tax.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        document.getElementById('outGrandTotal').innerText = grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        
+        document.getElementById('outWords').innerText = grandTotal.toLocaleString('en-IN') + ' Rupees Only';
+
+        switchView('invoiceView');
+    }
+</script>
+
+</body>
+</html>
+
